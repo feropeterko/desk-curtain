@@ -1,0 +1,103 @@
+# Czech translation of Desk Curtain.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: desk-curtain\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+msgid "30 seconds"
+msgstr "30 sekund"
+
+msgid "1 minute"
+msgstr "1 minuta"
+
+msgid "2 minutes"
+msgstr "2 minuty"
+
+msgid "5 minutes"
+msgstr "5 minut"
+
+msgid "10 minutes"
+msgstr "10 minut"
+
+msgid "Desk Curtain is off. The screen stays visible during remote sessions."
+msgstr "Desk Curtain je vypnutý. Obrazovka je při vzdálené relaci vidět."
+
+msgid "_Turn on"
+msgstr "_Zapnout"
+
+msgid "Turning on failed. Try the Extensions app."
+msgstr "Zapnutí se nezdařilo. Zkuste to v aplikaci Rozšíření."
+
+msgid "Status"
+msgstr "Stav"
+
+msgid "Remote access"
+msgstr "Vzdálený přístup"
+
+msgid "Address to connect to"
+msgstr "Adresa pro připojení"
+
+msgid "RDP credentials"
+msgstr "Přihlášení RDP"
+
+msgid "User name and password to enter in the remote desktop client."
+msgstr "Jméno a heslo, které zadáte v klientovi vzdálené plochy."
+
+msgid "User name"
+msgstr "Uživatelské jméno"
+
+msgid "New password"
+msgstr "Nové heslo"
+
+msgid "Enter a user name and a password of at least 8 characters"
+msgstr "Zadejte jméno a heslo alespoň o 8 znacích"
+
+msgid "Credentials saved"
+msgstr "Přihlašovací údaje uloženy"
+
+msgid "Saving failed"
+msgstr "Uložení se nezdařilo"
+
+msgid "During a remote session"
+msgstr "Během vzdálené relace"
+
+msgid "Blank the lock screen after"
+msgstr "Zhasnout zamykací obrazovku po"
+
+msgid "Mute the speakers"
+msgstr "Ztlumit reproduktory"
+
+msgid "Ignore closing the lid"
+msgstr "Ignorovat zavření víka"
+
+msgid "Power saving (outside a remote session)"
+msgstr "Úspora energie (mimo vzdálenou relaci)"
+
+msgid "Do not suspend on AC power"
+msgstr "Neuspávat při napájení ze sítě"
+
+msgid "After a restart"
+msgstr "Po restartu"
+
+msgid "Log in automatically and lock"
+msgstr "Automaticky přihlásit a zamknout"
+
+msgid "The computer logs in by itself after booting and locks at once, so you can connect after a restart too. The keyring (saved passwords) stays locked: store the Wi-Fi password for all users."
+msgstr "Po startu se počítač sám přihlásí a hned zamkne, takže se lze připojit i po restartu. Klíčenka (uložená hesla) zůstane zamčená, heslo k Wi-Fi proto uložte pro všechny uživatele."
+
+msgid "Automatic login turned on"
+msgstr "Automatické přihlášení zapnuto"
+
+msgid "Automatic login turned off"
+msgstr "Automatické přihlášení vypnuto"
+
+msgid "The change failed or was cancelled"
+msgstr "Změna se nezdařila nebo byla zrušena"
+
+msgid "Remote session in progress"
+msgstr "Probíhá vzdálená relace"

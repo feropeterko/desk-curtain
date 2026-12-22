@@ -17,7 +17,7 @@ jobs:
       - name: Install dependencies
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends make gjs python3 python3-gi libxkbcommon0 xkb-data \
+          apt-get install -y --no-install-recommends make gjs python3 python3-gi python3-babel libxkbcommon0 xkb-data \
             gir1.2-glib-2.0 gir1.2-secret-1 libglib2.0-bin dpkg-dev gh
       - run: make deb
       - name: Check that the tag matches the package version

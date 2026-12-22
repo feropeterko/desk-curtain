@@ -5,7 +5,7 @@ VERSION := $(shell sed -n 's/.*"version-name": *"\([^"]*\)".*/\1/p' $(EXT)/metad
 PKG := build/pkg
 DEB := build/desk-curtain_$(VERSION)_all.deb
 
-.PHONY: test schemas deb clean
+.PHONY: test schemas locale deb clean
 test:
 	gjs -m tests/gjs/run.js
 	python3 -I -m unittest discover -s tests/py -t . -q; rc=$$?; [ $$rc -eq 0 ] || [ $$rc -eq 5 ]
@@ -13,10 +13,17 @@ test:
 schemas:
 	glib-compile-schemas --strict $(EXT)/schemas
 
-deb: test schemas
+# po/<language>.po -> locale/<language>/LC_MESSAGES/desk-curtain.mo, where GNOME Shell looks for it
+locale: $(patsubst po/%.po,$(EXT)/locale/%/LC_MESSAGES/desk-curtain.mo,$(wildcard po/*.po))
+
+$(EXT)/locale/%/LC_MESSAGES/desk-curtain.mo: po/%.po
+	mkdir -p $(@D)
+	python3 -I -m babel.messages.frontend --quiet compile -i $< -o $@
+
+deb: test schemas locale
 	rm -rf $(PKG)
 	install -d $(PKG)/DEBIAN $(PKG)/usr/share/gnome-shell/extensions/$(UUID)
-	cp -r $(EXT)/metadata.json $(EXT)/extension.js $(EXT)/prefs.js $(EXT)/lib $(EXT)/schemas \
+	cp -r $(EXT)/metadata.json $(EXT)/extension.js $(EXT)/prefs.js $(EXT)/lib $(EXT)/schemas $(EXT)/locale \
 		$(PKG)/usr/share/gnome-shell/extensions/$(UUID)/
 	install -D -m644 cli/args.js $(PKG)/usr/share/gnome-shell/extensions/$(UUID)/cli/args.js
 	install -D -m644 $(EXT)/schemas/org.gnome.shell.extensions.desk-curtain.gschema.xml \
@@ -33,6 +40,7 @@ deb: test schemas
 	install -D -m644 debian/files/50-desk-curtain.conf $(PKG)/usr/lib/systemd/logind.conf.d/50-desk-curtain.conf
 	install -D -m644 debian/files/io.github.feropeterko.DeskCurtain.desktop $(PKG)/usr/share/applications/io.github.feropeterko.DeskCurtain.desktop
 	install -D -m644 debian/files/io.github.feropeterko.DeskCurtain.svg $(PKG)/usr/share/icons/hicolor/scalable/apps/io.github.feropeterko.DeskCurtain.svg
+	install -D -m755 app/desk-curtain-settings $(PKG)/usr/libexec/desk-curtain-settings
 	install -D -m755 cli/desk-curtain-ctl $(PKG)/usr/bin/desk-curtain-ctl
 	install -D -m644 debian/copyright $(PKG)/usr/share/doc/desk-curtain/copyright
 	install -D -m644 README.md $(PKG)/usr/share/doc/desk-curtain/README.md
@@ -51,5 +59,6 @@ clean:
 
 # Shell-side checks in an isolated headless GNOME Shell (needs gnome-shell 50; ~10 s each)
 .PHONY: test-shell
-test-shell: schemas
-	for t in remote_cursor fake_lock session prefs; do tests/headless.sh tests/shell/$$t.js || exit 1; done
+test-shell: schemas locale
+	for t in remote_cursor fake_lock session prefs settings_app; do tests/headless.sh tests/shell/$$t.js || exit 1; done
+	LC_ALL=cs_CZ.UTF-8 tests/headless.sh tests/shell/prefs.js # needs the Czech locale

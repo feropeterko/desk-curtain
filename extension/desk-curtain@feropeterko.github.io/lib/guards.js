@@ -8,7 +8,9 @@ import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 import * as DBus from './dbus.js';
 
 export class Guards {
-    constructor({log = () => {}} = {}) {
+    // reason: shown by GNOME when something else wants to suspend or shut down
+    constructor({log = () => {}, reason = 'Remote session in progress'} = {}) {
+        this._reason = reason;
         this._log = log;
         this._inhibitFd = null;
         this._sessionCookie = 0;
@@ -24,7 +26,7 @@ export class Guards {
         try {
             this._inhibitFd = await DBus.callForFd(Gio.DBus.system, 'org.freedesktop.login1',
                 '/org/freedesktop/login1', 'org.freedesktop.login1.Manager', 'Inhibit',
-                new GLib.Variant('(ssss)', [what, 'Desk Curtain', 'Remote session in progress', 'block']),
+                new GLib.Variant('(ssss)', [what, 'Desk Curtain', this._reason, 'block']),
                 new GLib.VariantType('(h)'));
             if (gen !== this._gen) {
                 this._inhibitFd.close(null);
@@ -36,7 +38,7 @@ export class Guards {
         try {
             const [cookie] = (await DBus.call(Gio.DBus.session, 'org.gnome.SessionManager',
                 '/org/gnome/SessionManager', 'org.gnome.SessionManager', 'Inhibit',
-                new GLib.Variant('(susu)', ['desk-curtain', 0, 'Remote session in progress', 8 /* idle */]),
+                new GLib.Variant('(susu)', ['desk-curtain', 0, this._reason, 8 /* idle */]),
                 new GLib.VariantType('(u)'))).deepUnpack();
             this._sessionCookie = cookie;
             if (gen !== this._gen)

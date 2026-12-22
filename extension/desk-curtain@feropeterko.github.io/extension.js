@@ -82,7 +82,8 @@ export default class DeskCurtainExtension extends Extension {
             },
         });
         this._mover = new WindowMover({log});
-        this._guards = new Guards({log});
+        const _ = this.gettext.bind(this);
+        this._guards = new Guards({log, reason: _('Remote session in progress')});
         this._cursor = new RemoteCursor({log});
         this._remoteActive = false;
 

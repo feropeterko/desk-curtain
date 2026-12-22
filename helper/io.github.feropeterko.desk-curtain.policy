@@ -5,7 +5,9 @@
 <policyconfig>
   <action id="io.github.feropeterko.desk-curtain.autologin">
     <description>Change automatic login</description>
+    <description xml:lang="cs">Změnit automatické přihlášení</description>
     <message>Authentication is required to change automatic login</message>
+    <message xml:lang="cs">Pro změnu automatického přihlášení je nutné ověření</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>

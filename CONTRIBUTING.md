@@ -9,6 +9,8 @@ Bug reports and pull requests are welcome. For anything security related see [SE
 | `extension/desk-curtain@feropeterko.github.io/` | GNOME Shell extension (GJS): `extension.js`, `prefs.js`, modules in `lib/` |
 | `inputd/` | `desk-curtain-inputd`, the root service that grabs local input (Python) |
 | `helper/` | polkit-protected helper that turns GDM automatic login on and off |
+| `app/` | the settings window as an application of its own |
+| `po/` | translations |
 | `cli/` | `desk-curtain-ctl` |
 | `debian/` | package metadata and maintainer scripts, used by `make deb` |
 | `tests/gjs/`, `tests/py/` | unit tests |
@@ -47,11 +49,18 @@ GNOME Shell loads extension code only at login, so log out and back in after ins
 
 ## Code style
 
-- English only, in code, comments, messages and documentation.
+- English only, in code, comments, messages and documentation. Other languages belong in translations.
 - 4 spaces, single quotes and semicolons in JavaScript; PEP 8 with lines up to 120 characters in Python.
 - Comments explain why, not what.
-- User-visible strings in `prefs.js` go through `_()`.
+- User-visible strings go through `_()`, as plain strings outside template literals. Update every file in `po/` with
+  them; `make test` fails if a translation is incomplete.
 - Every source file starts with an SPDX license line. By contributing you agree to license your work under GPL-2.0-or-later.
+
+## Translations
+
+Copy `po/cs.po` to `po/<language>.po`, change the `Language` and `Plural-Forms` headers and translate the `msgstr` lines. An
+underscore marks the letter used with Alt. The application menu entry and the administrator password dialog have their
+translations in `debian/files/*.desktop` and `helper/*.policy`. `make deb` picks up everything in `po/`.
 
 ## Releasing
 

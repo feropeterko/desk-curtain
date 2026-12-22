@@ -1,0 +1,36 @@
+#!/usr/bin/gjs -m
+// SPDX-License-Identifier: GPL-2.0-or-later
+// The settings as an application of its own. Opened through GNOME's extension service, the window
+// would carry the icon of the Extensions app in the dock. The contents are shared with prefs.js.
+import Adw from 'gi://Adw?version=1';
+import Gettext from 'gettext';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+
+const APP_ID = 'io.github.feropeterko.DeskCurtain'; // also the name of the .desktop file
+const UUID = 'desk-curtain@feropeterko.github.io';
+const DOMAIN = 'desk-curtain';
+const EXT_DIR = GLib.getenv('DESK_CURTAIN_EXT_DIR') ?? `/usr/share/gnome-shell/extensions/${UUID}`;
+
+const {buildPreferences} = await import(`file://${EXT_DIR}/lib/prefsWindow.js`);
+
+Gettext.setlocale(Gettext.LocaleCategory.ALL, '');
+Gettext.bindtextdomain(DOMAIN, `${EXT_DIR}/locale`);
+
+function ownSettings() {
+    const src = Gio.SettingsSchemaSource.new_from_directory(`${EXT_DIR}/schemas`,
+        Gio.SettingsSchemaSource.get_default(), false);
+    return new Gio.Settings({settings_schema: src.lookup('org.gnome.shell.extensions.desk-curtain', false)});
+}
+
+GLib.set_application_name('Desk Curtain');
+const app = new Adw.Application({application_id: APP_ID});
+app.connect('activate', () => {
+    let window = app.active_window; // started again: show the window that is already open
+    if (!window) {
+        window = new Adw.PreferencesWindow({application: app, title: 'Desk Curtain', search_enabled: false});
+        buildPreferences(window, {settings: ownSettings(), uuid: UUID, _: Gettext.domain(DOMAIN).gettext});
+    }
+    window.present();
+});
+await app.runAsync([]);

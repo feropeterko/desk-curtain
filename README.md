@@ -59,6 +59,9 @@ While the extension is off, RDP may still accept connections, but **nothing hide
 ## Settings
 
 Open **Desk Curtain** from the application menu, or run `gnome-extensions prefs desk-curtain@feropeterko.github.io`.
+The window follows the language of the system. It is available in English and Czech; any other language falls back to
+English. [Translations are welcome](CONTRIBUTING.md#translations).
+
 The same settings, except automatic login, are available from the command line:
 
 ```bash
@@ -108,7 +111,7 @@ sudo apt remove desk-curtain
 ```bash
 git clone https://github.com/feropeterko/desk-curtain.git
 cd desk-curtain
-sudo apt install make gjs python3-gi libxkbcommon0 gir1.2-secret-1 libglib2.0-bin
+sudo apt install make gjs python3-gi python3-babel libxkbcommon0 gir1.2-secret-1 libglib2.0-bin
 make test        # unit tests
 make test-shell  # tests in an isolated headless GNOME Shell (needs GNOME Shell 50)
 make deb         # package in build/

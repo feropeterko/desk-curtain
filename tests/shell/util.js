@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import GLib from 'gi://GLib';
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import Meta from 'gi://Meta';
+import Shell from 'gi://Shell';
 
 export const sleep = ms => new Promise(r => GLib.timeout_add(0, ms, () => (r(), false)));
 export function check(cond, msg) {
@@ -21,4 +23,13 @@ export function pointer() {
         dev.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
         await sleep(120);
     };
+}
+// SHOTS=<dir>: save screenshots there
+export async function shot(name) {
+    const dir = GLib.getenv('SHOTS');
+    if (!dir)
+        return;
+    const f = Gio.File.new_for_path(`${dir}/${name}.png`).replace(null, false, 0, null);
+    const s = new Shell.Screenshot();
+    await new Promise(res => s.screenshot(false, f, (o, r) => (o.screenshot_finish(r), f.close(null), res())));
 }

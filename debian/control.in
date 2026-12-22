@@ -2,7 +2,7 @@ Package: desk-curtain
 Version: @VERSION@
 Architecture: all
 Maintainer: Desk Curtain contributors <165651+feropeterko@users.noreply.github.com>
-Depends: gnome-shell (>= 50), gnome-shell (<< 51), gnome-remote-desktop, polkitd, python3, python3-gi, libxkbcommon0, gir1.2-secret-1, openssl
+Depends: gnome-shell (>= 50), gnome-shell (<< 51), gnome-remote-desktop, polkitd, python3, python3-gi, libxkbcommon0, gir1.2-secret-1, gir1.2-adw-1, gir1.2-gtk-4.0, gjs, openssl
 Section: gnome
 Priority: optional
 Homepage: https://github.com/feropeterko/desk-curtain
