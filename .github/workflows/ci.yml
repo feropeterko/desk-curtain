@@ -15,15 +15,20 @@ jobs:
     runs-on: ubuntu-latest
     container: ubuntu:26.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install dependencies
         run: |
           apt-get update
           apt-get install -y --no-install-recommends make gjs python3 python3-gi libxkbcommon0 xkb-data \
             gir1.2-glib-2.0 gir1.2-secret-1 libglib2.0-bin dpkg-dev
-      - run: make test
+      - name: Run unit tests (as an ordinary user; some are skipped for root)
+        run: |
+          useradd --create-home tester
+          chown -R tester .
+          runuser -u tester -- make test
+      - run: chown -R root .
       - run: make deb
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: desk-curtain-deb
           path: build/*.deb

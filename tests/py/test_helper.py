@@ -8,6 +8,8 @@ import unittest
 HELPER = os.path.join(os.path.dirname(__file__), '..', '..', 'helper', 'desk-curtain-helper')
 
 
+# As root the helper ignores DESK_CURTAIN_GDM_CONF and would edit the real GDM configuration.
+@unittest.skipIf(os.geteuid() == 0, 'must not run as root')
 class HelperTest(unittest.TestCase):
     def run_helper(self, conf, *args, uid=None):
         env = {'PATH': '/usr/bin:/bin', 'DESK_CURTAIN_GDM_CONF': conf}
