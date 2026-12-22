@@ -1,0 +1,103 @@
+# German translation of Desk Curtain.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: desk-curtain\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "30 seconds"
+msgstr "30 Sekunden"
+
+msgid "1 minute"
+msgstr "1 Minute"
+
+msgid "2 minutes"
+msgstr "2 Minuten"
+
+msgid "5 minutes"
+msgstr "5 Minuten"
+
+msgid "10 minutes"
+msgstr "10 Minuten"
+
+msgid "Desk Curtain is off. The screen stays visible during remote sessions."
+msgstr "Desk Curtain ist ausgeschaltet. Der Bildschirm bleibt bei Fernsitzungen sichtbar."
+
+msgid "_Turn on"
+msgstr "_Einschalten"
+
+msgid "Turning on failed. Try the Extensions app."
+msgstr "Einschalten fehlgeschlagen. Versuchen Sie es in der App „Erweiterungen“."
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Remote access"
+msgstr "Fernzugriff"
+
+msgid "Address to connect to"
+msgstr "Adresse für die Verbindung"
+
+msgid "RDP credentials"
+msgstr "RDP-Anmeldedaten"
+
+msgid "User name and password to enter in the remote desktop client."
+msgstr "Benutzername und Passwort für die Eingabe im Remotedesktop-Client."
+
+msgid "User name"
+msgstr "Benutzername"
+
+msgid "New password"
+msgstr "Neues Passwort"
+
+msgid "Enter a user name and a password of at least 8 characters"
+msgstr "Geben Sie einen Benutzernamen und ein Passwort mit mindestens 8 Zeichen ein"
+
+msgid "Credentials saved"
+msgstr "Anmeldedaten gespeichert"
+
+msgid "Saving failed"
+msgstr "Speichern fehlgeschlagen"
+
+msgid "During a remote session"
+msgstr "Während einer Fernsitzung"
+
+msgid "Blank the lock screen after"
+msgstr "Sperrbildschirm abschalten nach"
+
+msgid "Mute the speakers"
+msgstr "Lautsprecher stummschalten"
+
+msgid "Ignore closing the lid"
+msgstr "Schließen des Deckels ignorieren"
+
+msgid "Power saving (outside a remote session)"
+msgstr "Energiesparen (außerhalb einer Fernsitzung)"
+
+msgid "Do not suspend on AC power"
+msgstr "Im Netzbetrieb nicht in Bereitschaft gehen"
+
+msgid "After a restart"
+msgstr "Nach einem Neustart"
+
+msgid "Log in automatically and lock"
+msgstr "Automatisch anmelden und sperren"
+
+msgid "The computer logs in by itself after booting and locks at once, so you can connect after a restart too. The keyring (saved passwords) stays locked: store the Wi-Fi password for all users."
+msgstr "Der Computer meldet sich nach dem Start selbst an und wird sofort gesperrt, sodass Sie sich auch nach einem Neustart verbinden können. Der Schlüsselbund (gespeicherte Passwörter) bleibt gesperrt: Speichern Sie das WLAN-Passwort für alle Benutzer."
+
+msgid "Automatic login turned on"
+msgstr "Automatische Anmeldung eingeschaltet"
+
+msgid "Automatic login turned off"
+msgstr "Automatische Anmeldung ausgeschaltet"
+
+msgid "The change failed or was cancelled"
+msgstr "Die Änderung ist fehlgeschlagen oder wurde abgebrochen"
+
+msgid "Remote session in progress"
+msgstr "Fernsitzung läuft"

@@ -16,4 +16,4 @@ First public version.
 - Optional automatic login with an immediate lock.
 - Preferences window, application menu entry and the `desk-curtain-ctl` command.
 - Warning in the preferences window while the extension is off, with a button to turn it on.
-- Czech translation; other languages use English.
+- Translations into 11 languages; all others use English.

@@ -1,0 +1,103 @@
+# Arabic translation of Desk Curtain.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: desk-curtain\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+
+msgid "30 seconds"
+msgstr "30 ثانية"
+
+msgid "1 minute"
+msgstr "دقيقة واحدة"
+
+msgid "2 minutes"
+msgstr "دقيقتان"
+
+msgid "5 minutes"
+msgstr "5 دقائق"
+
+msgid "10 minutes"
+msgstr "10 دقائق"
+
+msgid "Desk Curtain is off. The screen stays visible during remote sessions."
+msgstr "‏Desk Curtain متوقف. تبقى الشاشة مرئية أثناء الجلسات البعيدة."
+
+msgid "_Turn on"
+msgstr "_تشغيل"
+
+msgid "Turning on failed. Try the Extensions app."
+msgstr "فشل التشغيل. جرّب تطبيق الامتدادات."
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Remote access"
+msgstr "الوصول عن بُعد"
+
+msgid "Address to connect to"
+msgstr "عنوان الاتصال"
+
+msgid "RDP credentials"
+msgstr "بيانات دخول RDP"
+
+msgid "User name and password to enter in the remote desktop client."
+msgstr "اسم المستخدم وكلمة المرور المطلوب إدخالهما في عميل سطح المكتب البعيد."
+
+msgid "User name"
+msgstr "اسم المستخدم"
+
+msgid "New password"
+msgstr "كلمة مرور جديدة"
+
+msgid "Enter a user name and a password of at least 8 characters"
+msgstr "أدخل اسم مستخدم وكلمة مرور من 8 محارف على الأقل"
+
+msgid "Credentials saved"
+msgstr "حُفظت بيانات الدخول"
+
+msgid "Saving failed"
+msgstr "فشل الحفظ"
+
+msgid "During a remote session"
+msgstr "أثناء الجلسة البعيدة"
+
+msgid "Blank the lock screen after"
+msgstr "إطفاء شاشة القفل بعد"
+
+msgid "Mute the speakers"
+msgstr "كتم مكبرات الصوت"
+
+msgid "Ignore closing the lid"
+msgstr "تجاهل إغلاق الغطاء"
+
+msgid "Power saving (outside a remote session)"
+msgstr "توفير الطاقة (خارج الجلسة البعيدة)"
+
+msgid "Do not suspend on AC power"
+msgstr "عدم التعليق عند الاتصال بالتيار الكهربائي"
+
+msgid "After a restart"
+msgstr "بعد إعادة التشغيل"
+
+msgid "Log in automatically and lock"
+msgstr "تسجيل الدخول تلقائيًا ثم القفل"
+
+msgid "The computer logs in by itself after booting and locks at once, so you can connect after a restart too. The keyring (saved passwords) stays locked: store the Wi-Fi password for all users."
+msgstr "يسجّل الحاسوب الدخول تلقائيًا بعد الإقلاع ويُقفل فورًا، فيمكنك الاتصال بعد إعادة التشغيل أيضًا. تبقى حلقة المفاتيح (كلمات المرور المحفوظة) مقفلة: احفظ كلمة مرور Wi-Fi لجميع المستخدمين."
+
+msgid "Automatic login turned on"
+msgstr "شُغّل تسجيل الدخول التلقائي"
+
+msgid "Automatic login turned off"
+msgstr "أُوقف تسجيل الدخول التلقائي"
+
+msgid "The change failed or was cancelled"
+msgstr "فشل التغيير أو أُلغي"
+
+msgid "Remote session in progress"
+msgstr "جلسة بعيدة قيد التشغيل"

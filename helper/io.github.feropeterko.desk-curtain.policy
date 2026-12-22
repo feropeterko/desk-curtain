@@ -6,8 +6,28 @@
   <action id="io.github.feropeterko.desk-curtain.autologin">
     <description>Change automatic login</description>
     <description xml:lang="cs">Změnit automatické přihlášení</description>
+    <description xml:lang="ar">تغيير تسجيل الدخول التلقائي</description>
+    <description xml:lang="de">Automatische Anmeldung ändern</description>
+    <description xml:lang="es">Cambiar el inicio de sesión automático</description>
+    <description xml:lang="fr">Modifier la connexion automatique</description>
+    <description xml:lang="hi">स्वचालित लॉगिन बदलें</description>
+    <description xml:lang="id">Ubah proses masuk otomatis</description>
+    <description xml:lang="ja">自動ログインの変更</description>
+    <description xml:lang="pt">Alterar o início de sessão automático</description>
+    <description xml:lang="ru">Изменить автоматический вход</description>
+    <description xml:lang="zh_CN">更改自动登录</description>
     <message>Authentication is required to change automatic login</message>
     <message xml:lang="cs">Pro změnu automatického přihlášení je nutné ověření</message>
+    <message xml:lang="ar">الاستيثاق مطلوب لتغيير تسجيل الدخول التلقائي</message>
+    <message xml:lang="de">Zum Ändern der automatischen Anmeldung ist eine Legitimierung erforderlich</message>
+    <message xml:lang="es">Se necesita autenticación para cambiar el inicio de sesión automático</message>
+    <message xml:lang="fr">Une authentification est requise pour modifier la connexion automatique</message>
+    <message xml:lang="hi">स्वचालित लॉगिन बदलने के लिए प्रमाणीकरण आवश्यक है</message>
+    <message xml:lang="id">Autentikasi diperlukan untuk mengubah proses masuk otomatis</message>
+    <message xml:lang="ja">自動ログインを変更するには認証が必要です</message>
+    <message xml:lang="pt">É necessário autenticar-se para alterar o início de sessão automático</message>
+    <message xml:lang="ru">Для изменения автоматического входа требуется аутентификация</message>
+    <message xml:lang="zh_CN">更改自动登录需要进行身份验证</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>

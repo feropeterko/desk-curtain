@@ -1,0 +1,103 @@
+# Japanese translation of Desk Curtain.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: desk-curtain\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "30 seconds"
+msgstr "30 秒"
+
+msgid "1 minute"
+msgstr "1 分"
+
+msgid "2 minutes"
+msgstr "2 分"
+
+msgid "5 minutes"
+msgstr "5 分"
+
+msgid "10 minutes"
+msgstr "10 分"
+
+msgid "Desk Curtain is off. The screen stays visible during remote sessions."
+msgstr "Desk Curtain はオフです。リモートセッション中も画面が見えたままになります。"
+
+msgid "_Turn on"
+msgstr "オンにする(_T)"
+
+msgid "Turning on failed. Try the Extensions app."
+msgstr "オンにできませんでした。「拡張機能」アプリをお試しください。"
+
+msgid "Status"
+msgstr "状態"
+
+msgid "Remote access"
+msgstr "リモートアクセス"
+
+msgid "Address to connect to"
+msgstr "接続先アドレス"
+
+msgid "RDP credentials"
+msgstr "RDP の認証情報"
+
+msgid "User name and password to enter in the remote desktop client."
+msgstr "リモートデスクトップクライアントに入力するユーザー名とパスワードです。"
+
+msgid "User name"
+msgstr "ユーザー名"
+
+msgid "New password"
+msgstr "新しいパスワード"
+
+msgid "Enter a user name and a password of at least 8 characters"
+msgstr "ユーザー名と 8 文字以上のパスワードを入力してください"
+
+msgid "Credentials saved"
+msgstr "認証情報を保存しました"
+
+msgid "Saving failed"
+msgstr "保存に失敗しました"
+
+msgid "During a remote session"
+msgstr "リモートセッション中"
+
+msgid "Blank the lock screen after"
+msgstr "ロック画面を消灯するまでの時間"
+
+msgid "Mute the speakers"
+msgstr "スピーカーをミュートする"
+
+msgid "Ignore closing the lid"
+msgstr "ふたを閉じても無視する"
+
+msgid "Power saving (outside a remote session)"
+msgstr "省電力(リモートセッション以外)"
+
+msgid "Do not suspend on AC power"
+msgstr "AC 電源のときはサスペンドしない"
+
+msgid "After a restart"
+msgstr "再起動後"
+
+msgid "Log in automatically and lock"
+msgstr "自動的にログインしてロックする"
+
+msgid "The computer logs in by itself after booting and locks at once, so you can connect after a restart too. The keyring (saved passwords) stays locked: store the Wi-Fi password for all users."
+msgstr "起動後にコンピューターが自動でログインし、すぐにロックするため、再起動後も接続できます。キーリング(保存されたパスワード)はロックされたままなので、Wi-Fi のパスワードはすべてのユーザー用に保存してください。"
+
+msgid "Automatic login turned on"
+msgstr "自動ログインをオンにしました"
+
+msgid "Automatic login turned off"
+msgstr "自動ログインをオフにしました"
+
+msgid "The change failed or was cancelled"
+msgstr "変更に失敗したか、キャンセルされました"
+
+msgid "Remote session in progress"
+msgstr "リモートセッションの実行中"

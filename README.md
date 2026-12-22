@@ -59,8 +59,9 @@ While the extension is off, RDP may still accept connections, but **nothing hide
 ## Settings
 
 Open **Desk Curtain** from the application menu, or run `gnome-extensions prefs desk-curtain@feropeterko.github.io`.
-The window follows the language of the system. It is available in English and Czech; any other language falls back to
-English. [Translations are welcome](CONTRIBUTING.md#translations).
+The window follows the language of the system. It is available in English, Arabic, Chinese
+(simplified), Czech, French, German, Hindi, Indonesian, Japanese, Portuguese, Russian and Spanish; any other language
+falls back to English. [Corrections and new translations are welcome](CONTRIBUTING.md#translations).
 
 The same settings, except automatic login, are available from the command line:
 

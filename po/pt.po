@@ -1,0 +1,103 @@
+# Portuguese translation of Desk Curtain.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: desk-curtain\n"
+"Language: pt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "30 seconds"
+msgstr "30 segundos"
+
+msgid "1 minute"
+msgstr "1 minuto"
+
+msgid "2 minutes"
+msgstr "2 minutos"
+
+msgid "5 minutes"
+msgstr "5 minutos"
+
+msgid "10 minutes"
+msgstr "10 minutos"
+
+msgid "Desk Curtain is off. The screen stays visible during remote sessions."
+msgstr "O Desk Curtain está desativado. A tela fica visível durante as sessões remotas."
+
+msgid "_Turn on"
+msgstr "_Ativar"
+
+msgid "Turning on failed. Try the Extensions app."
+msgstr "Não foi possível ativar. Tente pelo aplicativo Extensões."
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Remote access"
+msgstr "Acesso remoto"
+
+msgid "Address to connect to"
+msgstr "Endereço para conexão"
+
+msgid "RDP credentials"
+msgstr "Credenciais RDP"
+
+msgid "User name and password to enter in the remote desktop client."
+msgstr "Nome de usuário e senha a informar no cliente de área de trabalho remota."
+
+msgid "User name"
+msgstr "Nome de usuário"
+
+msgid "New password"
+msgstr "Nova senha"
+
+msgid "Enter a user name and a password of at least 8 characters"
+msgstr "Informe um nome de usuário e uma senha com pelo menos 8 caracteres"
+
+msgid "Credentials saved"
+msgstr "Credenciais salvas"
+
+msgid "Saving failed"
+msgstr "Falha ao salvar"
+
+msgid "During a remote session"
+msgstr "Durante uma sessão remota"
+
+msgid "Blank the lock screen after"
+msgstr "Apagar a tela de bloqueio após"
+
+msgid "Mute the speakers"
+msgstr "Silenciar os alto-falantes"
+
+msgid "Ignore closing the lid"
+msgstr "Ignorar o fechamento da tampa"
+
+msgid "Power saving (outside a remote session)"
+msgstr "Economia de energia (fora de uma sessão remota)"
+
+msgid "Do not suspend on AC power"
+msgstr "Não suspender quando ligado na tomada"
+
+msgid "After a restart"
+msgstr "Após reiniciar"
+
+msgid "Log in automatically and lock"
+msgstr "Iniciar sessão automaticamente e bloquear"
+
+msgid "The computer logs in by itself after booting and locks at once, so you can connect after a restart too. The keyring (saved passwords) stays locked: store the Wi-Fi password for all users."
+msgstr "O computador inicia a sessão sozinho ao ligar e é bloqueado imediatamente, portanto você também pode se conectar após reiniciar. O chaveiro (senhas salvas) continua bloqueado: salve a senha do Wi-Fi para todos os usuários."
+
+msgid "Automatic login turned on"
+msgstr "Início de sessão automático ativado"
+
+msgid "Automatic login turned off"
+msgstr "Início de sessão automático desativado"
+
+msgid "The change failed or was cancelled"
+msgstr "A alteração falhou ou foi cancelada"
+
+msgid "Remote session in progress"
+msgstr "Sessão remota em andamento"
