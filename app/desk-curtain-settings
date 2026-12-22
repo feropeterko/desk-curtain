@@ -28,7 +28,10 @@ const app = new Adw.Application({application_id: APP_ID});
 app.connect('activate', () => {
     let window = app.active_window; // started again: show the window that is already open
     if (!window) {
-        window = new Adw.PreferencesWindow({application: app, title: 'Desk Curtain', search_enabled: false});
+        window = new Adw.PreferencesWindow({
+            application: app, title: 'Desk Curtain', search_enabled: false,
+            modal: false, // the default is true, which makes it a dialog
+        });
         buildPreferences(window, {settings: ownSettings(), uuid: UUID, _: Gettext.domain(DOMAIN).gettext});
     }
     window.present();

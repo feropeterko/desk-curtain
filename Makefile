@@ -60,5 +60,5 @@ clean:
 # Shell-side checks in an isolated headless GNOME Shell (needs gnome-shell 50; ~10 s each)
 .PHONY: test-shell
 test-shell: schemas locale
-	for t in remote_cursor fake_lock session prefs settings_app; do tests/headless.sh tests/shell/$$t.js || exit 1; done
+	for t in remote_cursor fake_lock session windows prefs settings_app; do tests/headless.sh tests/shell/$$t.js || exit 1; done
 	LC_ALL=cs_CZ.UTF-8 tests/headless.sh tests/shell/prefs.js # needs the Czech locale

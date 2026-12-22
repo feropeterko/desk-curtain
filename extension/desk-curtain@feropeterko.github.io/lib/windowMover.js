@@ -4,9 +4,15 @@ import Meta from 'gi://Meta';
 
 import {takeSnapshot, planRestore} from './windowSnapshot.js';
 
-function normalWindows() {
+const {NORMAL, DIALOG, MODAL_DIALOG, UTILITY} = Meta.WindowType;
+
+// Windows of applications, as opposed to the desktop, docks and menus. Dialogs count too: one without
+// a parent would stay behind under the lock screen. Those attached to their parent move with it.
+function appWindows() {
     return global.display.list_all_windows().filter(w =>
-        w.get_window_type() === Meta.WindowType.NORMAL && !w.is_skip_taskbar() && !w.is_override_redirect());
+        [NORMAL, DIALOG, MODAL_DIALOG, UTILITY].includes(w.get_window_type()) &&
+        !w.is_override_redirect() && !w.is_attached_dialog() &&
+        (!w.is_skip_taskbar() || w.get_transient_for()));
 }
 
 // Meta.Window -> the plain object windowSnapshot.js works with.
@@ -30,11 +36,11 @@ export class WindowMover {
 
     // Remember where windows are, in the layout that restore() will see again.
     snapshot() {
-        this._snapshot = takeSnapshot(normalWindows().map(describe));
+        this._snapshot = takeSnapshot(appWindows().map(describe));
     }
 
     moveAll(virtualMonitor) {
-        const wins = normalWindows();
+        const wins = appWindows();
         let moved = 0;
         for (const w of wins) {
             if (w.get_monitor() === virtualMonitor)
@@ -56,7 +62,7 @@ export class WindowMover {
     restore(physicalMonitor, physicalMonitorCount) {
         if (!this._snapshot)
             return;
-        const wins = normalWindows();
+        const wins = appWindows();
         const byId = new Map(wins.map(w => [w.get_id(), w]));
         for (const p of planRestore(this._snapshot, wins.map(describe), physicalMonitor, physicalMonitorCount)) {
             const w = byId.get(p.id);
