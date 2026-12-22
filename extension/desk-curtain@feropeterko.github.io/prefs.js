@@ -8,6 +8,7 @@ import Gtk from 'gi://Gtk';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {GrdConfig} from './lib/config.js';
+import {call} from './lib/dbus.js';
 import * as Platform from './lib/platform.js';
 import {setAutologin} from './lib/autologin.js';
 
@@ -18,6 +19,41 @@ const blankChoices = _ => [
     [30, _('30 seconds')], [60, _('1 minute')], [120, _('2 minutes')],
     [300, _('5 minutes')], [600, _('10 minutes')],
 ];
+
+// Warns while the extension is off: RDP connections work then too, but nothing hides the screen.
+function addOffBanner(page, uuid, _, toast) {
+    const ACTIVE = 1; // ExtensionState of GNOME Shell
+    const IFACE = 'org.gnome.Shell.Extensions', PATH = '/org/gnome/Shell';
+    const bus = Gio.DBus.session;
+    const banner = new Adw.Banner({
+        title: _('Desk Curtain is off. The screen stays visible during remote sessions.'),
+        button_label: _('_Turn on'),
+    });
+    const update = info => {
+        const state = info.state?.deepUnpack();
+        if (state !== undefined)
+            banner.revealed = state !== ACTIVE;
+    };
+    banner.connect('button-clicked', async () => {
+        try {
+            const reply = await call(bus, 'org.gnome.Shell', PATH, IFACE, 'EnableExtension',
+                new GLib.Variant('(s)', [uuid]));
+            if (!reply.deepUnpack()[0])
+                throw new Error('refused by GNOME Shell');
+        } catch (e) {
+            console.error(`desk-curtain: turning on failed: ${e.message}`);
+            toast(_('Turning on failed. Try the Extensions app.'));
+        }
+    });
+    const id = bus.signal_subscribe('org.gnome.Shell', IFACE, 'ExtensionStateChanged', PATH, uuid,
+        Gio.DBusSignalFlags.NONE, (_bus, _sender, _path, _iface, _signal, params) =>
+            update(params.deepUnpack()[1]));
+    page.connect('destroy', () => bus.signal_unsubscribe(id));
+    call(bus, 'org.gnome.Shell', PATH, IFACE, 'GetExtensionInfo', new GLib.Variant('(s)', [uuid]))
+        .then(reply => update(reply.deepUnpack()[0]))
+        .catch(e => console.error(`desk-curtain: reading the extension state failed: ${e.message}`));
+    page.set_banner(banner);
+}
 
 // IPv4 addresses of this computer.
 function localAddresses() {
@@ -41,6 +77,7 @@ export default class DeskCurtainPrefs extends ExtensionPreferences {
         });
         const toast = text => window.add_toast(new Adw.Toast({title: text, timeout: 4}));
         const page = new Adw.PreferencesPage();
+        addOffBanner(page, this.uuid, _, toast);
         window.add(page);
         window.set_default_size(560, 760);
 

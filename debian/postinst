@@ -18,8 +18,8 @@ if [ "$1" = "configure" ]; then
     cat <<'MSG'
 desk-curtain: installed. Next steps (for each user):
   1. Log out and back in.
-  2. Turn on "Desk Curtain" in the Extensions app.
-  3. Open Desk Curtain from the application menu and set the RDP user name and password.
+  2. Open Desk Curtain from the application menu and press "Turn on".
+  3. Set the RDP user name and password there.
 Do not expose port 3389 to the internet; use a VPN for access from outside.
 MSG
 fi

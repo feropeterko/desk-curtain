@@ -37,14 +37,16 @@ sudo apt install ./desk-curtain_*_all.deb
 ```
 
 1. Log out and back in.
-2. Turn on **Desk Curtain** in the *Extensions* app.
-3. Open **Desk Curtain** from the application menu and set an RDP user name and password.
+2. Open **Desk Curtain** from the application menu and press **Turn on**.
+3. Set an RDP user name and password in the same window.
 4. Connect to `<address of the computer>:3389`. The preferences window shows the address.
 
 If a firewall is active, allow TCP port 3389 from your local network.
 
 > [!WARNING]
 > Do not expose port 3389 to the internet. Use a VPN for access from outside.
+
+While the extension is off, RDP may still accept connections, but **nothing hides the screen**. The preferences window warns about it.
 
 ### What the package changes
 
