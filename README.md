@@ -67,6 +67,9 @@ desk-curtain-ctl set blank-timeout 120
 desk-curtain-ctl set-credentials alice   # then type the password and press Enter
 ```
 
+One setting exists only on the command line. GNOME Remote Desktop does not show a mouse pointer on an extended monitor, so
+Desk Curtain draws one. If you ever see two pointers, turn ours off with `desk-curtain-ctl set draw-cursor false`.
+
 ## Security
 
 Please read this before relying on Desk Curtain:

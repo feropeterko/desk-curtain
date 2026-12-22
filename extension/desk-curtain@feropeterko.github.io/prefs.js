@@ -125,6 +125,7 @@ export default class DeskCurtainPrefs extends ExtensionPreferences {
         creds.add(passRow);
 
         // --- During a remote session ---
+        // draw-cursor is left out on purpose: without it there is no pointer (see README)
         const session = new Adw.PreferencesGroup({title: _('During a remote session')});
         page.add(session);
         const choices = blankChoices(_);
@@ -138,7 +139,6 @@ export default class DeskCurtainPrefs extends ExtensionPreferences {
             settings.set_uint('blank-timeout', choices[blankRow.selected][0]));
         session.add(blankRow);
         for (const [key, title] of [
-            ['draw-cursor', _('Draw the mouse pointer on the remote desktop')],
             ['mute-audio', _('Mute the speakers')],
             ['ignore-lid-in-session', _('Ignore closing the lid')],
         ]) {
