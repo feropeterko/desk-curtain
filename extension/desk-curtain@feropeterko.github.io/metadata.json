@@ -1,0 +1,11 @@
+{
+  "uuid": "desk-curtain@feropeterko.github.io",
+  "name": "Desk Curtain",
+  "description": "Work remotely over RDP in your running session while the physical screen stays covered by a lock screen. Needs the desk-curtain system package.",
+  "url": "https://github.com/feropeterko/desk-curtain",
+  "shell-version": ["50"],
+  "session-modes": ["user", "unlock-dialog"],
+  "gettext-domain": "desk-curtain",
+  "settings-schema": "org.gnome.shell.extensions.desk-curtain",
+  "version-name": "1.1.0"
+}

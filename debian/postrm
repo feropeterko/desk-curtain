@@ -1,0 +1,12 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -e
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+    glib-compile-schemas /usr/share/glib-2.0/schemas || true
+    systemctl daemon-reload || true
+    busctl call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus ReloadConfig >/dev/null 2>&1 || true
+fi
+if [ "$1" = "purge" ]; then
+    rm -f /etc/gdm3/custom.conf.desk-curtain.bak
+fi
+exit 0

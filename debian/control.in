@@ -1,0 +1,13 @@
+Package: desk-curtain
+Version: @VERSION@
+Architecture: all
+Maintainer: Desk Curtain contributors <165651+feropeterko@users.noreply.github.com>
+Depends: gnome-shell (>= 50), gnome-shell (<< 51), gnome-remote-desktop, polkitd, python3, python3-gi, libxkbcommon0, gir1.2-secret-1, openssl
+Section: gnome
+Priority: optional
+Homepage: https://github.com/feropeterko/desk-curtain
+Description: Privacy curtain for GNOME Remote Desktop
+ During an RDP connection to the running session, the work is moved to a virtual
+ monitor and the physical display shows a lock screen. Entering the password
+ locally ends the remote session. Local keyboard and touchpad are blocked during
+ the remote session by the desk-curtain-inputd system service.

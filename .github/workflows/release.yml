@@ -1,0 +1,31 @@
+# Pushing a tag v<version> builds the package and publishes it as a GitHub release.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    container: ubuntu:26.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends make gjs python3 python3-gi libxkbcommon0 xkb-data \
+            gir1.2-glib-2.0 gir1.2-secret-1 libglib2.0-bin dpkg-dev gh
+      - run: make deb
+      - name: Check that the tag matches the package version
+        run: test -f "build/desk-curtain_${GITHUB_REF_NAME#v}_all.deb"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd build && sha256sum *.deb > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" build/*.deb build/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes

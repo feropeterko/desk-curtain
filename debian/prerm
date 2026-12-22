@@ -1,0 +1,29 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -e
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+    systemctl stop desk-curtain-inputd.service >/dev/null 2>&1 || true
+    CONF=/etc/gdm3/custom.conf
+    if [ -f "$CONF.desk-curtain.bak" ] && [ -f "$CONF" ]; then
+        python3 -I - "$CONF" <<'PY' || true
+import sys
+sys.path.insert(0, '/usr/lib/desk-curtain')
+import gdmconf
+conf = sys.argv[1]
+text = open(conf).read()
+user = None
+inside = False
+for line in text.splitlines():
+    s = line.strip()
+    if s.startswith('['):
+        inside = s == '[daemon]'
+    elif inside and '=' in s and not s.startswith('#') and s.split('=', 1)[0].strip() == 'AutomaticLogin':
+        user = s.split('=', 1)[1].strip()
+if user:
+    open(conf, 'w').write(gdmconf.set_autologin(text, user, False))
+    print('desk-curtain: automatic login turned off')
+PY
+    fi
+    echo "desk-curtain: the original desktop sharing and power settings come back when the extension is turned off (for each user)."
+fi
+exit 0

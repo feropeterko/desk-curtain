@@ -1,0 +1,58 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Turn GDM automatic login on/off for the user who invoked pkexec. Nothing else.
+
+  pkexec /usr/libexec/desk-curtain-helper enable|disable
+"""
+import os
+import pwd
+import sys
+
+for _d in (os.path.dirname(os.path.realpath(__file__)), '/usr/lib/desk-curtain'):
+    if os.path.exists(os.path.join(_d, 'gdmconf.py')):
+        sys.path.insert(0, _d)
+        break
+import gdmconf  # noqa: E402
+
+DEFAULT_CONF = '/etc/gdm3/custom.conf'
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] not in ('enable', 'disable'):
+        print('usage: desk-curtain-helper enable|disable', file=sys.stderr)
+        return 2
+    uid = os.environ.get('PKEXEC_UID')
+    if uid is None or not uid.isdigit():
+        print('must be run through pkexec', file=sys.stderr)
+        return 1
+    user = pwd.getpwuid(int(uid)).pw_name
+    # the override exists for tests only and is ignored when running as root
+    conf = os.environ.get('DESK_CURTAIN_GDM_CONF') if os.geteuid() != 0 else None
+    conf = conf or DEFAULT_CONF
+    try:
+        with open(conf) as f:
+            text = f.read()
+    except FileNotFoundError:
+        text = ''
+    backup = conf + '.desk-curtain.bak'
+    if not os.path.exists(backup):
+        with open(backup, 'w') as f:
+            f.write(text)
+    new = gdmconf.set_autologin(text, user, sys.argv[1] == 'enable')
+    tmp = conf + '.desk-curtain.tmp'
+    with open(tmp, 'w') as f:
+        f.write(new)
+        f.flush()
+        os.fsync(f.fileno())
+    if os.path.exists(conf):
+        st = os.stat(conf)
+        os.chmod(tmp, st.st_mode & 0o7777)
+        if os.geteuid() == 0:
+            os.chown(tmp, st.st_uid, st.st_gid)
+    os.replace(tmp, conf)
+    print(f'automatic login {"enabled" if sys.argv[1] == "enable" else "disabled"} for {user}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,0 +1,29 @@
+# Unit tests and package build. `make test-shell` needs a running GNOME Shell
+# and is run by hand before a release, see CONTRIBUTING.md.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ubuntu:26.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends make gjs python3 python3-gi libxkbcommon0 xkb-data \
+            gir1.2-glib-2.0 gir1.2-secret-1 libglib2.0-bin dpkg-dev
+      - run: make test
+      - run: make deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desk-curtain-deb
+          path: build/*.deb

@@ -1,0 +1,58 @@
+#!/usr/bin/env -S gjs -m
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Desk Curtain settings from the command line. Shares its logic with the extension.
+import Gio from 'gi://Gio';
+import GioUnix from 'gi://GioUnix';
+import GLib from 'gi://GLib';
+import System from 'system';
+
+const EXT_DIR = GLib.getenv('DESK_CURTAIN_EXT_DIR') ??
+    '/usr/share/gnome-shell/extensions/desk-curtain@feropeterko.github.io';
+const here = GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]);
+const argsUri = GLib.file_test(`${here}/args.js`, GLib.FileTest.EXISTS)
+    ? `file://${here}/args.js` : `file://${EXT_DIR}/cli/args.js`;
+const {parseArgs, parseValue, SETTABLE} = await import(argsUri);
+const {GrdConfig} = await import(`file://${EXT_DIR}/lib/config.js`);
+const Platform = await import(`file://${EXT_DIR}/lib/platform.js`);
+
+function ownSettings() {
+    const src = Gio.SettingsSchemaSource.new_from_directory(`${EXT_DIR}/schemas`,
+        Gio.SettingsSchemaSource.get_default(), false);
+    return new Gio.Settings({settings_schema: src.lookup('org.gnome.shell.extensions.desk-curtain', false)});
+}
+
+const a = parseArgs(ARGV);
+if (a.error) {
+    printerr(a.error);
+    System.exit(2);
+}
+const settings = ownSettings();
+const rdp = new Gio.Settings({schema_id: 'org.gnome.desktop.remote-desktop.rdp'});
+const grd = new GrdConfig({rdp: Platform.wrapSettings(rdp), own: Platform.wrapSettings(settings),
+    certDir: Platform.certDir(), fileExists: Platform.fileExists, run: Platform.run, storeSecret: Platform.storeSecret});
+
+if (a.cmd === 'status') {
+    for (const k of [...Object.keys(SETTABLE), 'autologin', 'rdp-username'])
+        print(`${k}: ${settings.get_value(k).print(false)}`);
+    print(`rdp: enable=${rdp.get_boolean('enable')} port=${rdp.get_value('port').deepUnpack()} mode=${rdp.get_string('screen-share-mode')}`);
+} else if (a.cmd === 'set') {
+    const v = parseValue(SETTABLE[a.key], a.value);
+    if (v === null) {
+        printerr(`invalid value for ${a.key}: ${a.value}`);
+        System.exit(2);
+    }
+    settings.set_value(a.key, new GLib.Variant(SETTABLE[a.key], v));
+    Gio.Settings.sync();
+    print(`${a.key} = ${v}`);
+} else if (a.cmd === 'set-credentials') {
+    const stdin = new Gio.DataInputStream({base_stream: new GioUnix.InputStream({fd: 0, close_fd: false})});
+    const [line] = stdin.read_line_utf8(null);
+    const pass = (line ?? '').replace(/\r$/, '');
+    if (pass.length < 8) {
+        printerr('the password must have at least 8 characters');
+        System.exit(2);
+    }
+    await grd.setCredentials(a.user, pass);
+    Gio.Settings.sync();
+    print('credentials saved');
+}

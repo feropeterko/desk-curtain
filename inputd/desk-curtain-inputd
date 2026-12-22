@@ -1,0 +1,431 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""desk-curtain-inputd: exclusively grab the local keyboard/pointer during a remote session.
+
+System D-Bus service io.github.feropeterko.DeskCurtain.Input (activated on demand, runs as root).
+Only the GNOME Shell of the active session on seat0 may call Grab(). Local key presses are sent
+ONLY to the caller, through a pipe returned by Grab() (never as D-Bus signals, never logged).
+The grab is released on Release(), when the caller leaves the bus, when the pipe breaks,
+when the session stops being active, or on SIGTERM.
+
+Test mode (no D-Bus):  sudo desk-curtain-inputd --test-local 15 --layout cz
+"""
+import argparse
+import errno
+import fcntl
+import os
+import struct
+import sys
+
+for _d in (os.path.dirname(os.path.realpath(__file__)), '/usr/lib/desk-curtain'):
+    if os.path.exists(os.path.join(_d, 'devices.py')):
+        sys.path.insert(0, _d)
+        break
+
+import gi  # noqa: E402
+gi.require_version('Gio', '2.0')
+from gi.repository import Gio, GLib  # noqa: E402
+try:
+    from gi.repository import GLibUnix  # noqa: E402
+    fd_add, signal_add = GLibUnix.fd_add_full, GLibUnix.signal_add
+except ImportError:  # older PyGObject
+    fd_add, signal_add = GLib.unix_fd_add_full, GLib.unix_signal_add
+
+import caller  # noqa: E402
+import devices  # noqa: E402
+import protocol  # noqa: E402
+import translate  # noqa: E402
+import xkb  # noqa: E402
+
+BUS_NAME = 'io.github.feropeterko.DeskCurtain.Input'
+OBJ_PATH = '/io/github/feropeterko/DeskCurtain/Input'
+IFACE = 'io.github.feropeterko.DeskCurtain.Input1'
+ERR = 'io.github.feropeterko.DeskCurtain.Error.'
+EVIOCGRAB = 0x40044590
+EVENT = struct.Struct('llHHi')
+ABSINFO = struct.Struct('6i')  # value, min, max, fuzz, flat, resolution
+PX_PER_MM = 12  # touchpad travel -> logical pixels
+RESCAN_SECONDS = 2
+IDLE_EXIT_SECONDS = 60
+
+INTROSPECTION = f'''
+<node>
+  <interface name="{IFACE}">
+    <method name="Grab">
+      <arg type="s" name="layout" direction="in"/>
+      <arg type="s" name="variant" direction="in"/>
+      <arg type="s" name="options" direction="in"/>
+      <arg type="h" name="pipe" direction="out"/>
+    </method>
+    <method name="Release"/>
+    <property name="Grabbed" type="b" access="read"/>
+  </interface>
+</node>'''
+
+
+def log(*args):
+    print('desk-curtain-inputd:', *args, file=sys.stderr, flush=True)
+
+
+def abs_units(fd):
+    """Logical pixels per unit of ABS_X, ABS_Y; None for devices without absolute axes."""
+    units = []
+    for axis in (0, 1):
+        buf = bytearray(ABSINFO.size)
+        try:
+            fcntl.ioctl(fd, 0x80184540 + axis, buf)  # EVIOCGABS(axis)
+        except OSError:
+            return None
+        _, lo, hi, _, _, res = ABSINFO.unpack(buf)
+        if res > 0:
+            units.append(PX_PER_MM / res)
+        elif hi > lo:
+            units.append(1200 / (hi - lo))
+        else:
+            return None
+    return tuple(units)
+
+
+class Grabber:
+    """Holds the exclusive grab of all local input devices and writes protocol lines."""
+
+    def __init__(self, keymap, write_fd, on_fail):
+        self._tr = translate.Translator(keymap)
+        self._wfd = write_fd
+        self._on_fail = on_fail
+        self._devs = {}  # path -> (fd, watch id)
+        self._units = {}  # path -> abs_units()
+        self._released = False
+        self.sync_devices()
+        self._rescan = GLib.timeout_add_seconds(RESCAN_SECONDS, self._rescan_cb)
+
+    def _rescan_cb(self):
+        self.sync_devices()
+        return GLib.SOURCE_CONTINUE
+
+    def sync_devices(self):
+        try:
+            with open('/proc/bus/input/devices') as f:
+                wanted = dict((path, name) for name, path in devices.select(f.read()))
+        except OSError as e:
+            log('cannot read device list:', e)
+            return
+        for path in list(self._devs):
+            if path not in wanted:
+                self._drop(path)
+        for path, name in wanted.items():
+            if path in self._devs:
+                continue
+            try:
+                fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC)
+            except OSError as e:
+                log('cannot open', path, e)
+                continue
+            try:
+                fcntl.ioctl(fd, EVIOCGRAB, 1)
+            except OSError as e:
+                log('cannot grab', path, e)
+                os.close(fd)
+                continue
+            wid = fd_add(GLib.PRIORITY_DEFAULT, fd,
+                                        GLib.IOCondition.IN | GLib.IOCondition.ERR | GLib.IOCondition.HUP,
+                                        self._readable, path)
+            self._devs[path] = (fd, wid)
+            self._units[path] = abs_units(fd)
+            log('grabbed', path, name)
+
+    def _drop(self, path):
+        fd, wid = self._devs.pop(path)
+        GLib.source_remove(wid)
+        try:
+            fcntl.ioctl(fd, EVIOCGRAB, 0)
+        except OSError:
+            pass
+        os.close(fd)
+
+    def _readable(self, fd, cond, path):
+        try:
+            data = os.read(fd, EVENT.size * 64)
+        except BlockingIOError:
+            return GLib.SOURCE_CONTINUE
+        except OSError as e:
+            if e.errno == errno.ENODEV:
+                log('device gone', path)
+                self._devs.pop(path, None)
+                os.close(fd)
+                return GLib.SOURCE_REMOVE
+            raise
+        out = []
+        for i in range(0, len(data) - EVENT.size + 1, EVENT.size):
+            _, _, typ, code, value = EVENT.unpack_from(data, i)
+            out.extend(self._tr.handle(typ, code, value, units=self._units.get(path)))
+        if out:
+            self._write(b''.join(out))
+        return GLib.SOURCE_CONTINUE
+
+    def _write(self, data):
+        try:
+            os.write(self._wfd, data)
+        except BlockingIOError:
+            # the reader stopped draining the pipe: never keep input grabbed with nobody reading
+            log('reader is not reading: releasing')
+            GLib.idle_add(self._on_fail)
+        except OSError:
+            log('pipe closed by the reader')
+            GLib.idle_add(self._on_fail)
+
+    def release(self):
+        if self._released:
+            return
+        self._released = True
+        GLib.source_remove(self._rescan)
+        for path in list(self._devs):
+            self._drop(path)
+        try:
+            os.close(self._wfd)
+        except OSError:
+            pass
+        log('released')
+
+
+def new_pipe():
+    r, w = os.pipe2(os.O_CLOEXEC)
+    fl = fcntl.fcntl(w, fcntl.F_GETFL)
+    fcntl.fcntl(w, fcntl.F_SETFL, fl | os.O_NONBLOCK)
+    return r, w
+
+
+class Service:
+    """The D-Bus object: decides who may grab and ties the grab to its owner's lifetime."""
+
+    def __init__(self, loop, dev_mode=False):
+        self._loop = loop
+        self._dev_mode = dev_mode
+        self._grab = None
+        self._owner = None
+        self._watch = 0
+        self._session_sub = 0
+        self._idle = 0
+        self._conn = None
+        self._arm_idle_exit()
+
+    # --- lifecycle -------------------------------------------------------
+    def _arm_idle_exit(self):
+        if not self._idle:
+            self._idle = GLib.timeout_add_seconds(IDLE_EXIT_SECONDS, self._idle_exit)
+
+    def _idle_exit(self):
+        self._idle = 0
+        if self._grab is None:
+            log('idle, exiting')
+            self._loop.quit()
+        return GLib.SOURCE_REMOVE
+
+    def on_bus_acquired(self, conn, _name):
+        self._conn = conn
+        node = Gio.DBusNodeInfo.new_for_xml(INTROSPECTION)
+        conn.register_object(OBJ_PATH, node.interfaces[0], self._method, self._get_property, None)
+
+    # --- authorization ---------------------------------------------------
+    def _sync_call(self, dest, path, iface, method, args, reply):
+        conn = self._conn
+        if dest == 'org.freedesktop.login1' and conn is not None and not self._system_bus():
+            conn = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)  # logind lives on the system bus
+        return conn.call_sync(dest, path, iface, method, args, GLib.VariantType(reply),
+                                    Gio.DBusCallFlags.NONE, 5000, None).unpack()
+
+    def _caller_uid(self, sender):
+        return self._sync_call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus',
+                               'GetConnectionUnixUser', GLib.Variant('(s)', (sender,)), '(u)')[0]
+
+    def _caller_session(self, sender, uid):
+        """(executable, logind session path) of the caller's process."""
+        pid = self._sync_call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus',
+                              'GetConnectionUnixProcessID', GLib.Variant('(s)', (sender,)), '(u)')[0]
+        try:
+            exe = os.readlink(f'/proc/{pid}/exe')
+        except OSError:
+            exe = None
+        login1 = 'org.freedesktop.login1'
+        try:
+            by_pid = self._sync_call(login1, '/org/freedesktop/login1', 'org.freedesktop.login1.Manager',
+                                     'GetSessionByPID', GLib.Variant('(u)', (pid,)), '(o)')[0]
+        except GLib.Error:
+            by_pid = None
+        display = None
+        if not by_pid:
+            try:
+                upath = self._sync_call(login1, '/org/freedesktop/login1', 'org.freedesktop.login1.Manager',
+                                        'GetUser', GLib.Variant('(u)', (uid,)), '(o)')[0]
+                display = self._sync_call(login1, upath, 'org.freedesktop.DBus.Properties', 'Get',
+                                          GLib.Variant('(ss)', ('org.freedesktop.login1.User', 'Display')),
+                                          '(v)')[0][1]
+            except GLib.Error:
+                display = None
+        try:
+            with open(f'/proc/{pid}/cgroup') as f:
+                cgroup = f.read()
+        except OSError:
+            cgroup = ''
+        return exe, caller.resolve_session(by_pid, cgroup, uid, display)
+
+    def _active_session(self):
+        """(session object path, uid) of the active session on seat0, or (None, None)."""
+        login1 = 'org.freedesktop.login1'
+        props = 'org.freedesktop.DBus.Properties'
+        seat = self._sync_call(login1, '/org/freedesktop/login1', 'org.freedesktop.login1.Manager',
+                               'GetSeat', GLib.Variant('(s)', ('seat0',)), '(o)')[0]
+        sid, spath = self._sync_call(login1, seat, props, 'Get',
+                                     GLib.Variant('(ss)', ('org.freedesktop.login1.Seat', 'ActiveSession')),
+                                     '(v)')[0]
+        if not sid:
+            return None, None
+        uid, _ = self._sync_call(login1, spath, props, 'Get',
+                                 GLib.Variant('(ss)', ('org.freedesktop.login1.Session', 'User')), '(v)')[0]
+        return spath, uid
+
+    def _system_bus(self):
+        return self._conn.get_unique_name() is not None and \
+            self._conn is Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
+
+    # --- D-Bus methods ---------------------------------------------------
+    def _method(self, conn, sender, path, iface, method, params, invocation):
+        try:
+            if method == 'Grab':
+                self._do_grab(sender, *params.unpack(), invocation)
+            elif method == 'Release':
+                if self._owner not in (None, sender):
+                    invocation.return_dbus_error(ERR + 'NotOwner', 'grab is held by another caller')
+                    return
+                self.release('Release() called')
+                invocation.return_value(None)
+        except Exception as e:  # never leave a call unanswered
+            log('error in', method, e)
+            invocation.return_dbus_error(ERR + 'Failed', str(e))
+
+    def _get_property(self, conn, sender, path, iface, prop):
+        if prop == 'Grabbed':
+            return GLib.Variant('b', self._grab is not None)
+        return None
+
+    def _do_grab(self, sender, layout, variant, options, invocation):
+        uid = self._caller_uid(sender)
+        spath, active_uid = self._active_session()
+        if self._dev_mode:
+            exe, session = caller.ALLOWED_EXES[0], spath  # --session-bus: no logind/proc checks
+        else:
+            exe, session = self._caller_session(sender, uid)
+        refusal = caller.check(exe, uid, session, spath, active_uid)
+        if refusal:
+            log('grab refused:', refusal)
+            invocation.return_dbus_error(ERR + 'NotAuthorized', refusal)
+            return
+        if self._grab is not None:
+            if self._owner != sender:
+                invocation.return_dbus_error(ERR + 'AlreadyGrabbed', 'input is grabbed by another caller')
+                return
+            self.release('re-grab by the same caller')
+        r, w = new_pipe()
+        self._grab = Grabber(xkb.Keymap(layout, variant, options), w, lambda: self.release('pipe broken'))
+        self._owner = sender
+        self._watch = Gio.bus_watch_name_on_connection(conn := self._conn, sender, Gio.BusNameWatcherFlags.NONE,
+                                                       None, lambda *a: self.release('caller left the bus'))
+        self._session_sub = conn.signal_subscribe('org.freedesktop.login1', 'org.freedesktop.DBus.Properties',
+                                                  'PropertiesChanged', spath, None, Gio.DBusSignalFlags.NONE,
+                                                  self._session_changed)
+        fdlist = Gio.UnixFDList.new_from_array([r])  # takes ownership of r
+        invocation.return_value_with_unix_fd_list(GLib.Variant('(h)', (0,)), fdlist)
+        log('grab started for uid', uid)
+
+    def _session_changed(self, conn, sender, path, iface, signal, params):
+        _iface, changed, _inv = params.unpack()
+        if changed.get('Active') is False:
+            self.release('session no longer active')
+
+    def release(self, why):
+        if self._grab is None:
+            return False
+        log('release:', why)
+        self._grab.release()
+        self._grab = None
+        self._owner = None
+        if self._watch:
+            Gio.bus_unwatch_name(self._watch)
+            self._watch = 0
+        if self._session_sub:
+            self._conn.signal_unsubscribe(self._session_sub)
+            self._session_sub = 0
+        self._arm_idle_exit()
+        return False
+
+
+def run_service(bus_type=Gio.BusType.SYSTEM):
+    loop = GLib.MainLoop()
+    svc = Service(loop, dev_mode=bus_type == Gio.BusType.SESSION)
+
+    def on_term():
+        svc.release('SIGTERM')
+        loop.quit()
+        return GLib.SOURCE_REMOVE
+
+    signal_add(GLib.PRIORITY_HIGH, 15, on_term)
+    signal_add(GLib.PRIORITY_HIGH, 2, on_term)
+    Gio.bus_own_name(bus_type, BUS_NAME, Gio.BusNameOwnerFlags.NONE,
+                     svc.on_bus_acquired, None, lambda *a: (log('lost bus name'), loop.quit()))
+    try:
+        loop.run()
+    finally:
+        svc.release('exit')
+
+
+def run_test_local(seconds, layout):
+    """Grab like the service would and print what the extension would receive (text masked)."""
+    loop = GLib.MainLoop()
+    r, w = new_pipe()
+    grab = Grabber(xkb.Keymap(layout), w, loop.quit)
+    reader = os.fdopen(r, 'rb', buffering=0)
+    buf = b''
+
+    def on_data(fd, cond):
+        nonlocal buf
+        chunk = os.read(fd, 4096)
+        if not chunk:
+            loop.quit()
+            return GLib.SOURCE_REMOVE
+        buf += chunk
+        while b'\n' in buf:
+            line, buf = buf.split(b'\n', 1)
+            kind, value = protocol.decode_line(line + b'\n')
+            print({'text': lambda: 'text ' + '*' * len(value), 'key': lambda: 'key ' + value,
+                   'motion': lambda: 'motion %d %d' % value,
+                   'activity': lambda: 'activity'}[kind](), flush=True)
+        return GLib.SOURCE_CONTINUE
+
+    fd_add(GLib.PRIORITY_DEFAULT, reader.fileno(), GLib.IOCondition.IN, on_data)
+    GLib.timeout_add_seconds(seconds, lambda: (loop.quit(), GLib.SOURCE_REMOVE)[1])
+    signal_add(GLib.PRIORITY_HIGH, 2, lambda: (loop.quit(), GLib.SOURCE_REMOVE)[1])
+    print(f'--- local input grabbed for {seconds} s (layout {layout}) ---', flush=True)
+    try:
+        loop.run()
+    finally:
+        grab.release()
+        print('--- released ---', flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--test-local', type=int, metavar='SECONDS')
+    ap.add_argument('--layout', default='us')
+    ap.add_argument('--session-bus', action='store_true', help='development only: serve on the session bus')
+    args = ap.parse_args()
+    if args.test_local:
+        import time
+        print('grabbing in 3 s - release all keys', flush=True)
+        time.sleep(3)
+        run_test_local(min(args.test_local, 60), args.layout)
+    else:
+        run_service(Gio.BusType.SESSION if args.session_bus else Gio.BusType.SYSTEM)
+
+
+if __name__ == '__main__':
+    main()

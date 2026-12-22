@@ -1,0 +1,26 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -e
+if [ "$1" = "configure" ]; then
+    glib-compile-schemas /usr/share/glib-2.0/schemas || true
+    systemctl daemon-reload || true
+    # a running (D-Bus activated) service would keep the old code; it restarts on demand
+    systemctl stop desk-curtain-inputd.service >/dev/null 2>&1 || true
+    busctl call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus ReloadConfig >/dev/null 2>&1 || true
+    # system-wide Remote Login (GDM) would start separate sessions: turn it off
+    grdctl --system rdp disable >/dev/null 2>&1 || true
+    systemctl reload systemd-logind >/dev/null 2>&1 || true
+    if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active"; then
+        NET=$(ip -o -4 route show scope link 2>/dev/null | awk 'NR==1{print $1}')
+        echo "desk-curtain: the ufw firewall is active. Allow RDP from the local network, for example:"
+        echo "    sudo ufw allow from ${NET:-192.168.0.0/16} to any port 3389 proto tcp"
+    fi
+    cat <<'MSG'
+desk-curtain: installed. Next steps (for each user):
+  1. Log out and back in.
+  2. Turn on "Desk Curtain" in the Extensions app.
+  3. Open Desk Curtain from the application menu and set the RDP user name and password.
+Do not expose port 3389 to the internet; use a VPN for access from outside.
+MSG
+fi
+exit 0

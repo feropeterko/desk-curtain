@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+[Desktop Entry]
+Type=Application
+Name=Desk Curtain
+Comment=Remote desktop with the local screen locked: settings
+Keywords=remote;desktop;rdp;lock;privacy;
+Exec=gnome-extensions prefs desk-curtain@feropeterko.github.io
+Icon=io.github.feropeterko.DeskCurtain
+Terminal=false
+Categories=Settings;
+OnlyShowIn=GNOME;

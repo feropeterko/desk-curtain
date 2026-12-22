@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+[Unit]
+Description=Desk Curtain: local input grab during remote desktop sessions
+
+[Service]
+Type=dbus
+BusName=io.github.feropeterko.DeskCurtain.Input
+ExecStart=/usr/libexec/desk-curtain-inputd
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+DeviceAllow=char-input rw
+DevicePolicy=closed

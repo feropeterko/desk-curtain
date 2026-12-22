@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<schemalist gettext-domain="desk-curtain">
+  <schema id="org.gnome.shell.extensions.desk-curtain" path="/org/gnome/shell/extensions/desk-curtain/">
+    <key name="remote-enabled" type="b">
+      <default>true</default>
+      <summary>Remote access (RDP) enabled</summary>
+    </key>
+    <key name="blank-timeout" type="u">
+      <default>60</default>
+      <summary>Seconds without local activity before the lock screen shown during a session goes black</summary>
+    </key>
+    <key name="mute-audio" type="b">
+      <default>true</default>
+      <summary>Mute the speakers during a remote session</summary>
+    </key>
+    <key name="ignore-lid-in-session" type="b">
+      <default>true</default>
+      <summary>Ignore closing the lid during a remote session</summary>
+    </key>
+    <key name="no-suspend-on-ac" type="b">
+      <default>true</default>
+      <summary>Do not suspend on AC power</summary>
+    </key>
+    <key name="draw-cursor" type="b">
+      <default>true</default>
+      <summary>Draw the pointer on the remote monitor</summary>
+      <description>gnome-remote-desktop does not show the pointer in RDP clients in extend mode; Desk Curtain draws it into the image.</description>
+    </key>
+    <key name="autologin" type="b">
+      <default>false</default>
+      <summary>Log in automatically and lock at once</summary>
+    </key>
+    <key name="saved-original" type="s">
+      <default>''</default>
+      <summary>The user's original settings (JSON), restored when the extension is turned off</summary>
+    </key>
+    <key name="rdp-username" type="s">
+      <default>''</default>
+      <summary>RDP user name (for display only)</summary>
+    </key>
+  </schema>
+</schemalist>
